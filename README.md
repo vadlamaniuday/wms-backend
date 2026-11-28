@@ -4,7 +4,7 @@ Django REST Framework API for a 5×5 warehouse floor. It owns the warehouse
 grid, pallets, shuttle, occupancy history, users and role-based permissions.
 
 The React UI lives in a separate repository:
-`<UI_REPOSITORY_URL>` (replace before submission).
+https://github.com/vadlamaniuday/wms-frontend
 
 ## Runtime and stack
 
