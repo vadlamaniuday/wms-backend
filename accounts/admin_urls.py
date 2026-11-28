@@ -1,0 +1,15 @@
+from django.urls import path
+
+from .views import UserDetailView, UserListCreateView, UserPasswordView
+
+app_name = "accounts_admin"
+
+urlpatterns = [
+    path("users/", UserListCreateView.as_view(), name="users"),
+    path("users/<int:pk>/", UserDetailView.as_view(), name="user-detail"),
+    path(
+        "users/<int:pk>/password/",
+        UserPasswordView.as_view(),
+        name="user-password",
+    ),
+]

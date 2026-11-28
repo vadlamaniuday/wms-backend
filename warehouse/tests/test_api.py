@@ -1,55 +1,8 @@
 from django.db import IntegrityError, transaction
-from rest_framework.test import APITestCase
 
 from accounts.models import User
-from warehouse.models import Location, Movement, Pallet
-
-
-class WarehouseApiTestCase(APITestCase):
-    @classmethod
-    def setUpTestData(cls):
-        locations = [
-            Location(
-                code=f"{column}{row}",
-                row=row,
-                column=column,
-                is_transfer=f"{column}{row}" == "A1",
-            )
-            for row in range(1, 6)
-            for column in "ABCDE"
-        ]
-        Location.objects.bulk_create(locations)
-
-        cls.admin = User.objects.create_user(
-            username="admin_user",
-            password="AdminPass-2026!",
-            role=User.Role.ADMIN,
-        )
-        cls.auditor = User.objects.create_user(
-            username="auditor_user",
-            password="AuditorPass-2026!",
-            role=User.Role.AUDITOR,
-        )
-        cls.technician = User.objects.create_user(
-            username="tech_user",
-            password="TechPass-2026!",
-            role=User.Role.TECHNICIAN,
-        )
-
-        cls.occupied = Location.objects.get(code="C3")
-        cls.free = Location.objects.get(code="B2")
-        cls.empty = Location.objects.get(code="D4")
-        cls.demo_pallet = Pallet.objects.create(
-            pallet_number="DEMO-1",
-            barcode="BC-DEMO-1",
-            item_name="Demo item",
-            quantity=5,
-            location=cls.occupied,
-            loaded_by=cls.technician,
-        )
-
-    def authenticate(self, user):
-        self.client.force_authenticate(user=user)
+from warehouse.models import Movement, Pallet
+from warehouse.tests.base import WarehouseApiTestCase
 
 
 class AuthApiTests(WarehouseApiTestCase):
@@ -62,6 +15,21 @@ class AuthApiTests(WarehouseApiTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("token", response.data)
         self.assertEqual(response.data["user"]["role"], User.Role.TECHNICIAN)
+
+    def test_repeated_login_reuses_the_account_token(self):
+        first = self.client.post(
+            "/api/auth/login/",
+            {"username": "tech_user", "password": "TechPass-2026!"},
+            format="json",
+        )
+        second = self.client.post(
+            "/api/auth/login/",
+            {"username": "tech_user", "password": "TechPass-2026!"},
+            format="json",
+        )
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(first.data["token"], second.data["token"])
 
     def test_login_rejects_bad_password(self):
         response = self.client.post(

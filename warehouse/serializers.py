@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from warehouse.models import Location, Pallet
+from warehouse.models import Location, Movement, Pallet, Shuttle
 
 
 class PalletSummarySerializer(serializers.ModelSerializer):
@@ -134,3 +134,59 @@ class UnloadRequestSerializer(serializers.Serializer):
                 "Choose an existing storage location such as B2."
             )
         return code
+
+
+class ShuttleSerializer(serializers.ModelSerializer):
+    status_display = serializers.CharField(
+        source="get_status_display",
+        read_only=True,
+    )
+
+    class Meta:
+        model = Shuttle
+        fields = (
+            "id",
+            "identifier",
+            "status",
+            "status_display",
+            "battery_percent",
+            "updated_at",
+        )
+        read_only_fields = fields
+
+
+class MovementSerializer(serializers.ModelSerializer):
+    kind_display = serializers.CharField(
+        source="get_kind_display",
+        read_only=True,
+    )
+    actor = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Movement
+        fields = (
+            "id",
+            "kind",
+            "kind_display",
+            "pallet_number",
+            "barcode",
+            "item_name",
+            "quantity",
+            "from_location",
+            "to_location",
+            "actor",
+            "created_at",
+        )
+        read_only_fields = fields
+
+    def get_actor(self, obj):
+        return obj.actor.username if obj.actor else None
+
+
+class HistoryQuerySerializer(serializers.Serializer):
+    days = serializers.IntegerField(
+        min_value=1,
+        max_value=30,
+        required=False,
+        default=7,
+    )
