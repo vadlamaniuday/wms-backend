@@ -6,6 +6,9 @@ grid, pallets, shuttle, occupancy history, users and role-based permissions.
 The React UI lives in a separate repository:
 https://github.com/vadlamaniuday/wms-frontend
 
+Hosted API: https://wms-api-5ed0.onrender.com  
+Hosted UI: https://wms-frontend-flax.vercel.app
+
 ## Runtime and stack
 
 | Item | Value |
@@ -14,7 +17,7 @@ https://github.com/vadlamaniuday/wms-frontend
 | Django | 6.1.3 |
 | Django REST Framework | 3.18.3 |
 | Local database | SQLite, path from `SQLITE_PATH` |
-| Hosted database | PostgreSQL through `DATABASE_URL` (e.g. Neon) |
+| Hosted database | PostgreSQL through `DATABASE_URL` (Render Postgres used for the demo) |
 | Auth | DRF token authentication |
 | Server | `runserver` locally, Gunicorn on the hosted service |
 
@@ -56,7 +59,7 @@ set, `db.sqlite3` in the project root is used.
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated host names. |
 | `CSRF_TRUSTED_ORIGINS` | Comma-separated HTTPS origins if Django admin is used on a host. |
 | `SQLITE_PATH` | Local SQLite file path. Wins over `DATABASE_URL`. |
-| `DATABASE_URL` | PostgreSQL connection string, e.g. Neon with `sslmode=require`. |
+| `DATABASE_URL` | PostgreSQL connection string, e.g. a Render internal URL or Neon with `sslmode=require`. |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated UI origins allowed to call the API. |
 | `EVAL_ADMIN_USERNAME` / `EVAL_ADMIN_PASSWORD` | Seeded demo admin. |
 | `EVAL_AUDITOR_USERNAME` / `EVAL_AUDITOR_PASSWORD` | Seeded demo auditor. |
@@ -150,6 +153,8 @@ does not contain a universal password.
   filesystem for durable data.
 - The free API service may sleep and cold-start slowly; this affects only the
   hosted demonstration, not local evaluation.
+- The free Render PostgreSQL instance expires on 2026-12-28, which covers the
+  required 14-day hosted demonstration window after the submission deadline.
 
 ## Differences between SQLite and PostgreSQL
 
