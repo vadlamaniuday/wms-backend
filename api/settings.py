@@ -168,7 +168,9 @@ REST_FRAMEWORK = {
     ]
     + (["rest_framework.renderers.BrowsableAPIRenderer"] if DEBUG else []),
     "DEFAULT_THROTTLE_RATES": {
-        "login": "20/min",
+        # Generous enough for a full end-to-end run from one address while
+        # still slowing brute-force attempts.
+        "login": "60/min",
     },
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }
